@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NGO Portal - Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script>
+      const { useState } = React;
+
+      function TabButton({ active, onClick, icon, label }) {
+        return React.createElement(
+          "button",
+          {
+            className: "tab-btn" + (active ? " active" : ""),
+            onClick,
+          },
+          React.createElement("span", { className: "tab-icon", "aria-hidden": true }, icon || ""),
+          React.createElement("span", null, label)
+        );
+      }
+
+      function Input({ label, type = "text", placeholder, rightIcon, value, onChange, name }) {
+        return React.createElement(
+          "label",
+          { className: "input" },
+          React.createElement("span", { className: "input-label" }, label),
+          React.createElement(
+            "div",
+            { className: "input-box" },
+            React.createElement("span", { className: "input-left-icon", "aria-hidden": true }, "👤"),
+            React.createElement("input", {
+              type,
+              placeholder,
+              value,
+              onChange: (e) => onChange(e.target.value),
+              name,
+            }),
+            rightIcon
+              ? React.createElement(
+                  "button",
+                  { type: "button", className: "input-right-icon", onClick: rightIcon.onClick, "aria-label": rightIcon.ariaLabel },
+                  rightIcon.node
+                )
+              : null
+          )
+        );
+      }
+
+      function GradientButton({ children, onClick, type = "button", disabled }) {
+        return React.createElement("button", { className: "btn-primary", onClick, type, disabled }, children);
+      }
+
+      function BadgeDots() {
+        return React.createElement(
+          "div",
+          { className: "dots" },
+          React.createElement("span", { className: "dot green" }, "Secure"),
+          React.createElement("span", { className: "dot blue" }, "Verified"),
+          React.createElement("span", { className: "dot purple" }, "Trusted")
+        );
+      }
+
+      function StandardLogin() {
+        const [email, setEmail] = useState("");
+        const [password, setPassword] = useState("");
+        const [show, setShow] = useState(false);
+
+        const isValidEmail = /.+@.+\..+/.test(email);
+        const canSubmit = isValidEmail && password.length >= 6;
+
+        function submit(e) {
+          e.preventDefault();
+          if (!canSubmit) return;
+          alert("Standard login\nEmail: " + email);
+        }
+
+        return React.createElement(
+          "form",
+          { onSubmit: submit, className: "panel" },
+          React.createElement(Input, {
+            label: "Email Address",
+            placeholder: "your@ngo.org",
+            value: email,
+            onChange: setEmail,
+            name: "email",
+            type: "email",
+          }),
+          React.createElement(Input, {
+            label: "Password",
+            placeholder: "Enter your password",
+            value: password,
+            onChange: setPassword,
+            name: "password",
+            type: show ? "text" : "password",
+            rightIcon: { node: "👁️", onClick: () => setShow((s) => !s), ariaLabel: "Toggle password visibility" },
+          }),
+          React.createElement(GradientButton, { type: "submit", disabled: !canSubmit }, "Sign In"),
+          React.createElement(
+            "div",
+            { className: "panel-footer" },
+            React.createElement("a", { href: "#", className: "link" }, "Forgot Password?"),
+            React.createElement("a", { href: "#", className: "link" }, "Register NGO")
+          ),
+          React.createElement(BadgeDots, null)
+        );
+      }
+
+      function AadhaarLogin() {
+        const [aadhaar, setAadhaar] = useState("");
+        const digits = aadhaar.replace(/\D/g, "").slice(0, 12);
+        const spaced = digits.replace(/(\d{4})(?=\d)/g, "$1 ").trim();
+        const canSubmit = digits.length === 12;
+
+        function submit(e) {
+          e.preventDefault();
+          if (!canSubmit) return;
+          alert("Aadhaar: " + digits);
+        }
+
+        return React.createElement(
+          "form",
+          { onSubmit: submit, className: "panel" },
+          React.createElement(
+            "div",
+            { className: "panel-header with-icon orange" },
+            React.createElement("div", { className: "circle-icon" }, "🟠"),
+            React.createElement("div", null, React.createElement("h3", null, "Aadhaar Authentication"), React.createElement("p", null, "Secure login with your Aadhaar card"))
+          ),
+          React.createElement(Input, {
+            label: "Aadhaar Number",
+            placeholder: "XXXX XXXX XXXX",
+            value: spaced,
+            onChange: (v) => setAadhaar(v),
+            name: "aadhaar",
+            type: "text",
+          }),
+          React.createElement(GradientButton, { type: "submit", disabled: !canSubmit }, "Authenticate with Aadhaar"),
+          React.createElement("div", { className: "tiny-note" }, "Your Aadhaar data is encrypted and secure"),
+          React.createElement(
+            "div",
+            { className: "panel-footer" },
+            React.createElement("a", { href: "#", className: "link" }, "Forgot Password?"),
+            React.createElement("a", { href: "#", className: "link" }, "Register NGO")
+          ),
+          React.createElement(BadgeDots, null)
+        );
+      }
+
+      function DigiLockerLogin() {
+        const [identifier, setIdentifier] = useState("");
+        const canSubmit = identifier.trim().length > 0;
+
+        function submit(e) {
+          e.preventDefault();
+          if (!canSubmit) return;
+          alert("DigiLocker: " + identifier);
+        }
+
+        return React.createElement(
+          "form",
+          { onSubmit: submit, className: "panel" },
+          React.createElement(
+            "div",
+            { className: "panel-header with-icon green" },
+            React.createElement("div", { className: "circle-icon" }, "🟢"),
+            React.createElement("div", null, React.createElement("h3", null, "DigiLocker Login"), React.createElement("p", null, "Access with your digital documents"))
+          ),
+          React.createElement(Input, {
+            label: "DigiLocker Email/Mobile",
+            placeholder: "your@email.com or mobile number",
+            value: identifier,
+            onChange: setIdentifier,
+            name: "digilocker",
+            type: "text",
+          }),
+          React.createElement("button", { className: "btn-secondary", type: "submit", disabled: !canSubmit }, "Continue with DigiLocker"),
+          React.createElement("div", { className: "tiny-note" }, "Government verified digital identity"),
+          React.createElement(
+            "div",
+            { className: "panel-footer" },
+            React.createElement("a", { href: "#", className: "link" }, "Forgot Password?"),
+            React.createElement("a", { href: "#", className: "link" }, "Register NGO")
+          ),
+          React.createElement(BadgeDots, null)
+        );
+      }
+
+      function LoginPortal() {
+        const [tab, setTab] = useState("standard");
+
+        return React.createElement(
+          "div",
+          { className: "page" },
+          React.createElement("div", { className: "page-bg" }),
+          React.createElement(
+            "main",
+            { className: "container" },
+            React.createElement("h1", { className: "title" }, "Clear Fund"),
+            React.createElement("p", { className: "subtitle" }, "A Anti-Corruption Based Ngo"),
+            React.createElement(
+              "div",
+              { className: "card" },
+              React.createElement(
+                "div",
+                { className: "tabs" },
+                React.createElement(TabButton, { active: tab === "standard", onClick: () => setTab("standard"), label: "Start Login", icon: "👤" }),
+                React.createElement(TabButton, { active: tab === "aadhaar", onClick: () => setTab("aadhaar"), label: "Aadhaar", icon: "🪪" }),
+                React.createElement(TabButton, { active: tab === "digilocker", onClick: () => setTab("digilocker"), label: "DigiLocker", icon: "📄" })
+              ),
+              tab === "standard" ? React.createElement(StandardLogin, null) : null,
+              tab === "aadhaar" ? React.createElement(AadhaarLogin, null) : null,
+              tab === "digilocker" ? React.createElement(DigiLockerLogin, null) : null
+            ),
+            React.createElement(
+              "footer",
+              { className: "footer" },
+              "Empowering NGOs to create positive change",
+              React.createElement("div", { className: "copyright" }, "© ", new Date().getFullYear(), " NGO Portal. All rights reserved.")
+            )
+          )
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(React.createElement(LoginPortal));
+    </script>
+  </body>
+</html>
